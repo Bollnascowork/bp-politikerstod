@@ -15,16 +15,31 @@ const MAX_JOBB = 5;
 /**
  * Kör ingest-kön.
  *
- * Två sätt att komma in: Vercel Cron med `Authorization: Bearer
- * $CRON_SECRET`, eller en inloggad admin som trycker på knappen. Rutten är
- * undantagen från proxyns inloggningskrav, så auktoriseringen här är den
- * enda som finns.
+ * Två sätt att komma in:
+ * - GET från Vercel Cron (vercel.json), med `Authorization: Bearer
+ *   $CRON_SECRET`. Vercel Cron anropar alltid med GET. Den här vägen
+ *   kräver hemligheten och godtar aldrig en inloggad session: en GET ska
+ *   inte kunna startas av att någon följer en länk.
+ * - POST från en inloggad admin, eller med hemligheten.
+ *
+ * Rutten är undantagen från proxyns inloggningskrav, så auktoriseringen
+ * här är den enda som finns.
  */
-export async function POST(request: NextRequest) {
-  if (!(await arAuktoriserad(request))) {
+export async function GET(request: NextRequest) {
+  if (!arCron(request)) {
     return Response.json({ fel: "Ej behörig" }, { status: 401 });
   }
+  return korOchSvara(request);
+}
 
+export async function POST(request: NextRequest) {
+  if (!arCron(request) && !(await arInloggadAdmin())) {
+    return Response.json({ fel: "Ej behörig" }, { status: 401 });
+  }
+  return korOchSvara(request);
+}
+
+async function korOchSvara(request: NextRequest): Promise<Response> {
   const antal = Number(request.nextUrl.searchParams.get("antal") ?? MAX_JOBB);
   const maxJobb = Number.isFinite(antal)
     ? Math.min(Math.max(Math.trunc(antal), 1), MAX_JOBB)
@@ -46,15 +61,15 @@ export async function POST(request: NextRequest) {
   }
 }
 
-async function arAuktoriserad(request: NextRequest): Promise<boolean> {
+/** Bär anropet rätt `CRON_SECRET`? Saknas hemligheten släpps ingen igenom. */
+function arCron(request: NextRequest): boolean {
   const hemlighet = process.env.CRON_SECRET;
   const header = request.headers.get("authorization");
+  if (!hemlighet || !header?.startsWith("Bearer ")) return false;
+  return likaKonstantTid(header.slice(7), hemlighet);
+}
 
-  if (hemlighet && header?.startsWith("Bearer ")) {
-    if (likaKonstantTid(header.slice(7), hemlighet)) return true;
-  }
-
-  // Annars: inloggad admin.
+async function arInloggadAdmin(): Promise<boolean> {
   const anvandare = await hamtaAnvandare();
   return anvandare?.profil?.aktiv === true && anvandare.profil.roll === "admin";
 }
