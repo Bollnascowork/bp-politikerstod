@@ -32,6 +32,21 @@ function arPublik(pathname: string): boolean {
 }
 
 export async function proxy(request: NextRequest) {
+  // En inloggningslänk som hamnat på fel väg skickas vidare till
+  // bekräftelsesidan. Det händer när Supabase inte godkänner
+  // `/auth/confirm` som redirect-URL och faller tillbaka på Site URL:
+  // mejlets `{{ .RedirectTo }}` blir då appens rot, och roten skickar
+  // utloggade till /login, där token_hash tappas. Ofarligt: sidan
+  // /auth/confirm visar bara en knapp och löser aldrig in token vid GET.
+  if (
+    request.nextUrl.searchParams.has("token_hash") &&
+    request.nextUrl.pathname !== "/auth/confirm"
+  ) {
+    const bekrafta = request.nextUrl.clone();
+    bekrafta.pathname = "/auth/confirm";
+    return NextResponse.redirect(bekrafta);
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
