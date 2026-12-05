@@ -78,24 +78,7 @@ export async function proxy(request: NextRequest) {
   // getSession() räcker inte — den läser bara cookien utan att verifiera.
   const {
     data: { user },
-    error: authFel,
   } = await supabase.auth.getUser();
-
-  // TILLFÄLLIG DIAGNOS: tas bort när inloggningsfelet på Vercel är löst.
-  const diagnos =
-    authFel && authFel.name !== "AuthSessionMissingError"
-      ? `${authFel.name}|${authFel.status ?? ""}|${authFel.message}`.slice(0, 200)
-      : null;
-  if (diagnos) console.error("[proxy] getUser:", diagnos);
-  const nyckel = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(nyckel));
-  const fingeravtryck = [
-    `len=${nyckel.length}`,
-    `trim=${nyckel.trim().length}`,
-    `start=${nyckel.slice(0, 3)}`,
-    `hash=${[...new Uint8Array(digest)].slice(0, 6).map((b) => b.toString(16).padStart(2, "0")).join("")}`,
-    `url=${(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").length}`,
-  ].join(",");
 
   const { pathname } = request.nextUrl;
 
@@ -115,10 +98,6 @@ export async function proxy(request: NextRequest) {
     }
 
     const omdirigering = NextResponse.redirect(inloggning);
-    if (diagnos) {
-      omdirigering.headers.set("x-bp-diagnos", encodeURIComponent(diagnos));
-      omdirigering.headers.set("x-bp-nyckel", fingeravtryck);
-    }
     // Ta med eventuellt refreshade cookies, annars tappas sessionen.
     for (const cookie of response.cookies.getAll()) {
       omdirigering.cookies.set(cookie);

@@ -1,6 +1,5 @@
 import { delaUppSidor } from "@/lib/ingest/chunk";
 import { embedda, tillVektorLiteral } from "@/lib/ingest/embed";
-import { extraheraSidor } from "@/lib/ingest/pdf";
 import { skapaAdminklient } from "@/lib/supabase/admin";
 import { DOKUMENT_BUCKET } from "@/lib/types";
 
@@ -139,6 +138,11 @@ async function bearbeta(
   }
 
   const bytes = new Uint8Array(await blob.arrayBuffer());
+  // pdfjs laddas först här, inte när modulen importeras. Kraschar
+  // laddningen (saknade filer i serverpaketet, fel Node-version) blir det
+  // ett fel på jobbet, inte en tom 500 från hela rutten innan behörigheten
+  // ens kontrollerats.
+  const { extraheraSidor } = await import("@/lib/ingest/pdf");
   const sidor = await extraheraSidor(bytes);
   const chunkar = delaUppSidor(sidor);
 
