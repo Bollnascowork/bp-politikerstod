@@ -1,5 +1,5 @@
 /**
- * Handskrivna typer som speglar supabase/migrations/0001_init.sql.
+ * Handskrivna typer som speglar supabase/migrations/ (0001–0003).
  *
  * Migrationen är körd och ska inte ändras. Ändras schemat senare måste
  * den här filen följa med — det finns ingen kodgenerering inkopplad.
@@ -18,6 +18,12 @@ export type Sekretessniva = "oppen" | "intern" | "strategi";
 export type DocStatus = "aktiv" | "upphavd" | "utkast";
 export type JobStatus = "koad" | "pagar" | "klar" | "fel";
 export type GodkannandeStatus = "forslag" | "godkand" | "publicerad" | "avvisad";
+export type PubliceringTyp =
+  | "inlagg"
+  | "insandare"
+  | "debattartikel"
+  | "intervju"
+  | "annat";
 
 export type Database = {
   public: {
@@ -406,6 +412,81 @@ export type Database = {
           document_id?: string | null;
           detaljer?: Json | null;
           tidpunkt?: string;
+        };
+        Relationships: [];
+      };
+      utbildning_framsteg: {
+        Row: {
+          profile_id: string;
+          modul_slug: string;
+          last_at: string | null;
+          quiz_poang: number | null;
+          klar_at: string | null;
+          uppdaterad: string;
+        };
+        Insert: {
+          profile_id: string;
+          modul_slug: string;
+          last_at?: string | null;
+          quiz_poang?: number | null;
+          klar_at?: string | null;
+          uppdaterad?: string;
+        };
+        Update: {
+          profile_id?: string;
+          modul_slug?: string;
+          last_at?: string | null;
+          quiz_poang?: number | null;
+          klar_at?: string | null;
+          uppdaterad?: string;
+        };
+        Relationships: [];
+      };
+      korkort: {
+        Row: {
+          profile_id: string;
+          klart_at: string;
+        };
+        Insert: {
+          profile_id: string;
+          klart_at?: string;
+        };
+        Update: {
+          profile_id?: string;
+          klart_at?: string;
+        };
+        Relationships: [];
+      };
+      publiceringar: {
+        Row: {
+          id: string;
+          profile_id: string;
+          typ: PubliceringTyp;
+          kanal: string;
+          url: string | null;
+          tema_id: string | null;
+          datum: string;
+          skapad: string;
+        };
+        Insert: {
+          id?: string;
+          profile_id: string;
+          typ: PubliceringTyp;
+          kanal: string;
+          url?: string | null;
+          tema_id?: string | null;
+          datum?: string;
+          skapad?: string;
+        };
+        Update: {
+          id?: string;
+          profile_id?: string;
+          typ?: PubliceringTyp;
+          kanal?: string;
+          url?: string | null;
+          tema_id?: string | null;
+          datum?: string;
+          skapad?: string;
         };
         Relationships: [];
       };

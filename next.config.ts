@@ -1,3 +1,4 @@
+import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 
 const PDFJS_FILER = [
@@ -34,4 +35,17 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Utbildningsmodulerna i content/utbildning/ är MDX med metadata och quiz
+// i frontmatter (kravspec-portal §5). Pluginnamnen anges som strängar för
+// att fungera med Turbopack. remark-mdx-frontmatter gör frontmattern
+// tillgänglig som exporten `frontmatter`.
+const withMDX = createMDX({
+  options: {
+    remarkPlugins: [
+      "remark-frontmatter",
+      ["remark-mdx-frontmatter", { name: "frontmatter" }],
+    ],
+  },
+});
+
+export default withMDX(nextConfig);

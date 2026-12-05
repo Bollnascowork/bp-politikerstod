@@ -9,6 +9,7 @@ export type {
   DocStatus,
   GodkannandeStatus,
   JobStatus,
+  PubliceringTyp,
   Json,
   Sekretessniva,
   UserRole,

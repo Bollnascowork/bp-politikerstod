@@ -1,12 +1,24 @@
 import Link from "next/link";
 
 import { kravInloggad, nivaerForRoll } from "@/lib/auth";
+import { skapaServerklient } from "@/lib/supabase/server";
 import { ROLL_ETIKETT, SEKRETESS_ETIKETT } from "@/lib/types";
+import { synligaModuler } from "@/lib/utbildning/moduler";
 
 export default async function Start() {
   const { profil } = await kravInloggad();
   const nivaer = nivaerForRoll(profil.roll);
   const organ = profil.organ ?? [];
+
+  const supabase = await skapaServerklient();
+  const [{ data: framsteg }, { data: korkort }] = await Promise.all([
+    supabase.from("utbildning_framsteg").select("modul_slug, klar_at").eq("profile_id", profil.id),
+    supabase.from("korkort").select("profile_id").eq("profile_id", profil.id).maybeSingle(),
+  ]);
+  // Kortet visas först när det finns moduler att göra för den här personen.
+  const korkortsmoduler = synligaModuler(profil).filter((m) => !m.fordjupning);
+  const klara = new Set((framsteg ?? []).filter((f) => f.klar_at).map((f) => f.modul_slug));
+  const antalKlara = korkortsmoduler.filter((m) => klara.has(m.slug)).length;
 
   return (
     <div className="space-y-8">
@@ -26,6 +38,31 @@ export default async function Start() {
           Fråga dokumenten
         </Link>
       </section>
+
+      {korkortsmoduler.length > 0 && (
+        <Link
+          href="/utbildning"
+          className="block rounded-xl border border-bp-dis p-4 transition hover:border-bp-mauve hover:bg-bp-dis/40"
+        >
+          <h2 className="text-sm font-semibold text-bp-svart">BP-körkortet</h2>
+          <p className="mt-1 text-bp-svart">
+            {korkort
+              ? "Du har körkortet. Fördjupningarna finns kvar att läsa."
+              : `${antalKlara} av ${korkortsmoduler.length} moduler klara`}
+          </p>
+          {!korkort && (
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-bp-dis" aria-hidden="true">
+              <div
+                className="h-full rounded-full bg-bp-plommon"
+                style={{ width: `${(antalKlara / korkortsmoduler.length) * 100}%` }}
+              />
+            </div>
+          )}
+          <p className="mt-2 text-sm font-medium text-bp-plommon">
+            {antalKlara === 0 && !korkort ? "Börja utbildningen" : "Till utbildningen"} →
+          </p>
+        </Link>
+      )}
 
       <section className="rounded-xl border border-bp-dis p-4">
         <h2 className="text-sm font-semibold text-bp-svart">Din åtkomst</h2>

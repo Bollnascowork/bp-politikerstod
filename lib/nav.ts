@@ -14,6 +14,7 @@ export type NavPost = {
 export const NAV: NavPost[] = [
   { href: "/chatt", etikett: "Fråga" },
   { href: "/", etikett: "Start" },
+  { href: "/utbildning", etikett: "Utbildning" },
   { href: "/admin/dokument", etikett: "Dokument", roller: ["admin"] },
 ];
 

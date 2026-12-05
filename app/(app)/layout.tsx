@@ -2,6 +2,7 @@ import Image from "next/image";
 
 import { loggaUt } from "@/app/auth/actions";
 import { kravInloggad } from "@/lib/auth";
+import { skapaServerklient } from "@/lib/supabase/server";
 import { synligNav } from "@/lib/nav";
 import { ROLL_ETIKETT } from "@/lib/types";
 
@@ -24,6 +25,13 @@ export default async function AppLayout({
   const { profil } = await kravInloggad();
   const poster = synligNav(profil.roll);
 
+  const supabase = await skapaServerklient();
+  const { data: korkort } = await supabase
+    .from("korkort")
+    .select("profile_id")
+    .eq("profile_id", profil.id)
+    .maybeSingle();
+
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-bp-dis">
@@ -43,6 +51,11 @@ export default async function AppLayout({
               </p>
               <p className="truncate text-sm text-neutral-600">
                 {profil.namn} · {ROLL_ETIKETT[profil.roll]}
+                {korkort && (
+                  <span className="ml-2 rounded-full bg-bp-plommon px-2 py-0.5 text-xs font-medium text-white">
+                    BP-körkort
+                  </span>
+                )}
               </p>
             </div>
           </div>

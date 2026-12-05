@@ -8,7 +8,9 @@ import type { Database } from "@/lib/database.types";
  *
  * Får bara användas serverside och bara där det verkligen behövs:
  * ingest-workern (som skriver chunks utan att vara inloggad),
- * revisionsloggen och signerade Storage-URL:er.
+ * revisionsloggen, signerade Storage-URL:er och utbildningens framsteg
+ * och körkort (som rättas på servern och inte får skrivas av användaren
+ * själv, se app/(app)/utbildning/actions.ts).
  *
  * Använd aldrig den här för att läsa dokument åt en användare — då
  * kringgås sekretessfiltreringen. Använd `skapaServerklient()` i stället.

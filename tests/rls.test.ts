@@ -486,3 +486,102 @@ describe("Avaktiverade stängs ute från konversationer och argument", () => {
     );
   });
 });
+
+describe("M8: utbildning, körkort och publiceringar", () => {
+  beforeAll(async () => {
+    // Framsteg och körkort skrivs bara av servern (service role).
+    ok(
+      "framsteg",
+      await service.from("utbildning_framsteg").insert([
+        { profile_id: anvandarId.ledamot, modul_slug: "vilka-vi-ar", quiz_poang: 100 },
+        { profile_id: anvandarId.ersattare, modul_slug: "vilka-vi-ar", quiz_poang: 60 },
+        { profile_id: anvandarId.avaktiverad, modul_slug: "vilka-vi-ar", quiz_poang: 80 },
+      ]),
+    );
+    ok("körkort", await service.from("korkort").insert({ profile_id: anvandarId.ersattare }));
+  });
+
+  it("ledamot ser bara sina egna framsteg och körkort", async () => {
+    const rader = ok("framsteg", await klient.ledamot.from("utbildning_framsteg").select("profile_id"));
+    expect(rader.map((r) => r.profile_id)).toEqual([anvandarId.ledamot]);
+    expect(ok("körkort", await klient.ledamot.from("korkort").select("profile_id"))).toHaveLength(0);
+  });
+
+  it.each(["gruppledare", "admin"] as const)("%s ser allas framsteg och körkort", async (person) => {
+    const rader = ok(
+      "framsteg",
+      await klient[person].from("utbildning_framsteg").select("profile_id").eq("modul_slug", "vilka-vi-ar"),
+    );
+    expect(rader.map((r) => r.profile_id)).toEqual(
+      expect.arrayContaining([anvandarId.ledamot, anvandarId.ersattare, anvandarId.avaktiverad]),
+    );
+    expect(
+      ok("körkort", await klient[person].from("korkort").select("profile_id").eq("profile_id", anvandarId.ersattare)),
+    ).toHaveLength(1);
+  });
+
+  it("ledamot kan inte skriva framsteg eller körkort själv", async () => {
+    const c = klient.ledamot;
+    const ny = await c
+      .from("utbildning_framsteg")
+      .insert({ profile_id: anvandarId.ledamot, modul_slug: "fusk", quiz_poang: 100 });
+    expect(ny.error).not.toBeNull();
+
+    const andrad = ok(
+      "update",
+      await c
+        .from("utbildning_framsteg")
+        .update({ klar_at: new Date().toISOString() })
+        .eq("profile_id", anvandarId.ledamot)
+        .select("profile_id"),
+    );
+    expect(andrad).toHaveLength(0);
+
+    const korkort = await c.from("korkort").insert({ profile_id: anvandarId.ledamot });
+    expect(korkort.error).not.toBeNull();
+  });
+
+  it("avaktiverad ser inte ens sina egna framsteg", async () => {
+    expect(
+      ok("framsteg", await klient.avaktiverad.from("utbildning_framsteg").select("profile_id")),
+    ).toHaveLength(0);
+  });
+
+  it("gruppledare kan läsa andras profiler, ledamot kan inte", async () => {
+    expect(
+      ok("gruppledare", await klient.gruppledare.from("profiles").select("namn").eq("id", anvandarId.ledamot)),
+    ).toHaveLength(1);
+    expect(
+      ok("ledamot", await klient.ledamot.from("profiles").select("namn").eq("id", anvandarId.ersattare)),
+    ).toHaveLength(0);
+  });
+
+  it("publiceringar: egna loggas och syns, andras syns bara för gruppledare", async () => {
+    const egen = ok(
+      "insert",
+      await klient.ledamot
+        .from("publiceringar")
+        .insert({ profile_id: anvandarId.ledamot, typ: "inlagg", kanal: "Facebook", url: "https://example.com/inlagg" })
+        .select("id")
+        .single(),
+    );
+
+    const forAnnan = await klient.ledamot
+      .from("publiceringar")
+      .insert({ profile_id: anvandarId.ersattare, typ: "inlagg", kanal: "Facebook" });
+    expect(forAnnan.error).not.toBeNull();
+
+    expect(ok("ersättare", await klient.ersattare.from("publiceringar").select("id").eq("id", egen.id))).toHaveLength(0);
+    expect(ok("gruppledare", await klient.gruppledare.from("publiceringar").select("id").eq("id", egen.id))).toHaveLength(1);
+
+    const avaktiverad = await klient.avaktiverad
+      .from("publiceringar")
+      .insert({ profile_id: anvandarId.avaktiverad, typ: "inlagg", kanal: "Facebook" });
+    expect(avaktiverad.error).not.toBeNull();
+
+    const ogiltigUrl = await klient.ledamot
+      .from("publiceringar")
+      .insert({ profile_id: anvandarId.ledamot, typ: "inlagg", kanal: "X", url: "javascript:alert(1)" });
+    expect(ogiltigUrl.error).not.toBeNull();
+  });
+});

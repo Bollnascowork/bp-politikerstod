@@ -24,6 +24,20 @@ export function datum(varde: string | Date | null | undefined): string {
   return d ? datumFormat.format(d) : "";
 }
 
+const datumLangtFormat = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: TIDSZON,
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+
+/** "5 december 2026", för löptext i gränssnittet. Tomt om värdet saknas. */
+export function datumLangt(varde: string | Date | null | undefined): string {
+  if (!varde) return "";
+  const d = typeof varde === "string" ? nyDate(varde) : varde;
+  return d ? datumLangtFormat.format(d) : "";
+}
+
 /** "2026-08-15 14:32". Tomt om värdet saknas. */
 export function datumTid(varde: string | Date | null | undefined): string {
   if (!varde) return "";
