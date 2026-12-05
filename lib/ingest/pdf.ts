@@ -1,4 +1,3 @@
-import { createRequire } from "node:module";
 import path from "node:path";
 
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
@@ -27,15 +26,18 @@ function arTextfragment(item: unknown): item is Textfragment {
   return typeof item === "object" && item !== null && "str" in item;
 }
 
-const require = createRequire(import.meta.url);
-
 /**
  * pdfjs behöver teckensnittsdata och teckentabeller för att tolka text i
  * dokument som inte bäddar in sina fonter — vanligt i kommunala PDF:er
  * exporterade från Word. Utan dem tappas eller förvanskas tecken.
  */
 function pdfjsResurser() {
-  const rot = path.dirname(require.resolve("pdfjs-dist/package.json"));
+  // Inte require.resolve: i den paketerade serverkoden byter Next ut det
+  // mot ett internt modulnummer, och path.dirname får ett tal i stället
+  // för en sökväg. Filerna ligger under node_modules i arbetskatalogen,
+  // både lokalt och på Vercel (de tas med via outputFileTracingIncludes i
+  // next.config.ts).
+  const rot = path.join(process.cwd(), "node_modules", "pdfjs-dist");
 
   // I Node läser pdfjs de här katalogerna med fs.readFile, alltså med en
   // vanlig filsökväg — en file://-URL som sträng ger "Unable to load font
