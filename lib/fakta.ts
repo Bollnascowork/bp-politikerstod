@@ -6,7 +6,8 @@ import { datumLangt } from "@/lib/format";
  * igenom överallt.
  *
  * Befolkningen: senaste kvartalssiffran från SCB. Uppdateras från
- * veckobevakningen. Källa: SCB, tabell BE0101A/BefolkManadCKM
+ * veckobevakningen (scripts/uppdatera-befolkning.mjs, körs varje måndag
+ * av .github/workflows/befolkning.yml). Källa: SCB, tabell BE0101A/BefolkManadCKM
  * (Folkmängden per månad), region 2183 Bollnäs, ålder totalt.
  */
 export const BEFOLKNING = {

@@ -1,0 +1,34 @@
+# Veckobevakning av befolkningen. Hämtar SCB:s senaste kvartalssiffra för
+# Bollnäs och committar lib/fakta.ts om siffran har ändrats. Vercel bygger
+# då om sajten. Misslyckas körningen skickar GitHub ett mejl till ägaren.
+name: Befolkning från SCB
+
+on:
+  schedule:
+    - cron: "0 5 * * 1" # måndagar 05.00 UTC (06.00 eller 07.00 svensk tid)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  uppdatera:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Hämta från SCB
+        run: node scripts/uppdatera-befolkning.mjs
+      - name: Committa om siffran ändrats
+        run: |
+          if git diff --quiet lib/fakta.ts; then
+            echo "Ingen ändring."
+            exit 0
+          fi
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git add lib/fakta.ts
+          git commit -m "Befolkning: ny kvartalssiffra från SCB"
+          git push
