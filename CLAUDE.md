@@ -68,7 +68,7 @@ Kör `npm run lint && npx tsc --noEmit` innan du säger att något är klart. R�
 - [ ] Etapp 1: rest (vad som återstår utöver säkerhetsfixarna är inte specificerat)
 - [x] Säkerhetsfixar och B1 (kravspec-portal avsnitt 8): migration 0002, 34 RLS-tester gröna 5 december 2026
 - [ ] M7 Organ och uppdrag, M10 Filbank, ny startsida
-- [ ] M8 Grundutbildning: motor, quiz, körkort och översikt klara och live (migration 0003). Modulerna är stommar märkta utkast; innehåll skrivs när källmaterial finns i `docs/kallmaterial/`
+- [ ] M8 Grundutbildning: motor, quiz, körkort och översikt klara och live (migration 0003). Modul 1–4, 6 och fördjupningarna har utkast för granskning (6 december 2026). Modul 5 väntar på slutligt samverkansavtal. Befolkningssiffran finns bara i `lib/fakta.ts`. Källmaterial i `docs/kallmaterial/` committas aldrig
 - [ ] M9a Nämnd- och bolagssidor
 - [ ] M9b Kommunicera
 - [ ] Etapp 2–5 enligt kravspec v0.3
