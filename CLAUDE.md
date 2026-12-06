@@ -28,7 +28,7 @@ Kör `npm run lint && npx tsc --noEmit` innan du säger att något är klart. R�
 ## Befintliga mönster: följ dem
 
 - `kravInloggad()` och `kravRoll()` i `lib/auth.ts` i varje skyddad sida, server action och route handler. `proxy.ts` är bara grovsortering.
-- `skapaServerklient()` för allt som ska gå genom RLS. `skapaAdminklient()` bara för ingest, revisionslogg och signerade URL:er.
+- `skapaServerklient()` för allt som ska gå genom RLS. `skapaAdminklient()` bara för ingest, revisionslogg, signerade URL:er och utbildningens framsteg och körkort (rättas på servern, användaren får inte skriva dem själv).
 - Behörighet avgörs i databasen (RLS, `tillatna_nivaer()`, `is_admin()`). `nivaerForRoll()` i TypeScript är bara visning och ska spegla SQL:en.
 - Inloggning: magic link med knappbekräftelse på `/auth/confirm` (skydd mot Safe Links). Ändra inte till GET-inlösen.
 - Neutrala felsvar vid inloggning. Svara 404, inte 403, för dokument användaren inte får se.
@@ -68,7 +68,7 @@ Kör `npm run lint && npx tsc --noEmit` innan du säger att något är klart. R�
 - [ ] Etapp 1: rest (vad som återstår utöver säkerhetsfixarna är inte specificerat)
 - [x] Säkerhetsfixar och B1 (kravspec-portal avsnitt 8): migration 0002, 34 RLS-tester gröna 5 december 2026
 - [ ] M7 Organ och uppdrag, M10 Filbank, ny startsida
-- [ ] M8 Grundutbildning
+- [ ] M8 Grundutbildning: motor, quiz, körkort och översikt klara och live (migration 0003). Modulerna är stommar märkta utkast; innehåll skrivs när källmaterial finns i `docs/kallmaterial/`
 - [ ] M9a Nämnd- och bolagssidor
 - [ ] M9b Kommunicera
 - [ ] Etapp 2–5 enligt kravspec v0.3
